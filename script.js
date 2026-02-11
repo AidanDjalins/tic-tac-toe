@@ -5,6 +5,16 @@ const Gameboard = {
     rows: 3,
     columns: 3,
     board: [],
+    winningCombinations: [
+        [[0,0], [0,1], [0,2]],
+        [[1,0], [1,1], [1,2]],
+        [[2,0], [2,1], [2,2]],
+        [[0,0], [1,0], [2,0]],
+        [[0,1], [1,1], [2,1]],
+        [[0,2], [1,2], [2,2]],
+        [[0,0], [1,1], [2,2]],
+        [[0,2], [1,1], [2,0]]
+    ],
     initBoard: function() {
         for (let i = 0; i < this.rows; i++) {
             this.board[i] = [];
@@ -32,21 +42,29 @@ const Gameboard = {
         } return true;
     },
     checkWinner: function() {
-        const winningCombinations = [
-            [[0,0], [0,1], [0,2]],
-            [[1,0], [1,1], [1,2]],
-            [[2,0], [2,1], [2,2]],
-            [[0,0], [1,0], [2,0]],
-            [[0,1], [1,1], [2,1]],
-            [[0,2], [1,2], [2,2]],
-            [[0,0], [1,1], [2,2]],
-            [[0,2], [1,1], [2,0]]
-        ]
+        for (const combination of this.winningCombinations) {
+            const first = combination[0];
+            const second = combination[1];
+            const third = combination[2];
+
+            const firstVal = this.board[first[0]][first[1]];
+            const secondVal = this.board[second[0]][second[1]];
+            const thirdVal = this.board[third[0]][third[1]];
+
+            if (!firstVal) {
+                continue;
+            };
+
+            if ((firstVal === secondVal) && (firstVal === thirdVal)) {
+                return firstVal;
+            }
+        }
+        
+        return null;
     },
     isFull: function() {
 
     },
-
 };
 
 // Player Object Factory
