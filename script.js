@@ -1,3 +1,4 @@
+import { cloneElement } from "react";
 import DOM from "./DOM";
 
 // Gameboard Object
@@ -27,17 +28,16 @@ const Gameboard = {
         const placementCheck = this.isValidMove(row, col);
         if(!placementCheck) {
             return false;
-        } else {
-            this.board[row][col] = marker;
-        } return true;
-
+        } 
+        this.board[row][col] = marker;
+        return true;
     },
     isValidMove: function(row, col) {
         if (row < 0 || row >= this.rows) {
             return false;
         } else if (col < 0 || col >= this.columns) {
             return false;
-        } else if (this.board[row][col] != null) {
+        } else if (this.board[row][col] !== null) {
             return false;
         } return true;
     },
@@ -59,11 +59,19 @@ const Gameboard = {
                 return firstVal;
             }
         }
-        
+
         return null;
     },
     isFull: function() {
-
+        for (let i = 0; i < this.rows; i++) {
+            for (let j = 0; j < this.columns; j++) {
+                if (this.board[i][j] === null) {
+                    return false;
+                }
+            }
+        }
+        
+        return true;
     },
 };
 
@@ -71,6 +79,46 @@ const Gameboard = {
 function Player(name, marker) {
     return {name, marker};
 }
+
+// Game Controller
+
+const GameController = (() => {
+    let players;
+    let currentPlayer;
+    let gameOver;
+    let winner;
+
+    const startGame = (playerOneName, playerTwoName) => {
+        const player1 = Player(playerOneName, "X");
+        const player2 = Player(playerTwoName, "O");
+        players = [player1, player2];
+        currentPlayer = players[0];
+        gameOver = false;
+        winner = null;
+
+        Gameboard.initBoard();
+
+        return players;
+    }
+
+    const playTurn = (row, col) => {
+
+    }
+
+    const getCurrentPlayer = () => {
+        return currentPlayer;
+    }
+
+    const getWinner = () => {
+        return winner;
+    }
+
+    const isGameOver = () => {
+        return gameOver;
+    }
+
+    return {startGame, playTurn, getCurrentPlayer, getWinner, isGameOver}
+})();
 
 
 
