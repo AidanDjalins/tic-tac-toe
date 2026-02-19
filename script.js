@@ -1,6 +1,3 @@
-import { cloneElement } from "react";
-import DOM from "./DOM";
-
 // Gameboard Object
 const Gameboard = {
     rows: 3,
@@ -57,8 +54,8 @@ const Gameboard = {
 
             if ((firstVal === secondVal) && (firstVal === thirdVal)) {
                 return firstVal;
-            }
-        }
+            };
+        };
 
         return null;
     },
@@ -67,9 +64,9 @@ const Gameboard = {
             for (let j = 0; j < this.columns; j++) {
                 if (this.board[i][j] === null) {
                     return false;
-                }
-            }
-        }
+                };
+            };
+        };
         
         return true;
     },
@@ -99,25 +96,53 @@ const GameController = (() => {
         Gameboard.initBoard();
 
         return players;
-    }
+    };
 
     const playTurn = (row, col) => {
+        if (gameOver) {
+            return {status: "finished"};
+        };
 
-    }
+        const placed = Gameboard.placeMarker(row, col, currentPlayer.marker);
+
+        if (!placed) {
+            return {status: "invalid"}; 
+        };
+
+        if (Gameboard.checkWinner()) {
+            winner = currentPlayer;
+            gameOver = true;
+
+            return {status: "win", winner};
+        } 
+        
+        if (Gameboard.isFull()) {
+            gameOver = true;
+
+            return {status: "tie"};
+        } 
+        
+        // switching players
+        currentPlayer = currentPlayer === players[0]
+        ? players[1]
+        : players[0];
+
+        return {status: "continue"};
+    };
 
     const getCurrentPlayer = () => {
         return currentPlayer;
-    }
+    };
 
     const getWinner = () => {
         return winner;
-    }
+    };
 
     const isGameOver = () => {
         return gameOver;
-    }
+    };
 
-    return {startGame, playTurn, getCurrentPlayer, getWinner, isGameOver}
+    return {startGame, playTurn, getCurrentPlayer, getWinner, isGameOver};
 })();
 
 
