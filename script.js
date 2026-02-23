@@ -1,9 +1,9 @@
 // Gameboard Object
-const Gameboard = {
-    rows: 3,
-    columns: 3,
-    board: [],
-    winningCombinations: [
+const Gameboard = (() => {
+    let rows = 3;
+    let columns = 3;
+    let board = [];
+    const winningCombinations = [
         [[0,0], [0,1], [0,2]],
         [[1,0], [1,1], [1,2]],
         [[2,0], [2,1], [2,2]],
@@ -12,41 +12,41 @@ const Gameboard = {
         [[0,2], [1,2], [2,2]],
         [[0,0], [1,1], [2,2]],
         [[0,2], [1,1], [2,0]]
-    ],
-    initBoard: function() {
-        for (let i = 0; i < this.rows; i++) {
-            this.board[i] = [];
-            for (let j = 0; j < this.columns; j++) {
-                this.board[i][j] = null;
+    ];
+    const initBoard = () => {
+        for (let i = 0; i < rows; i++) {
+            board[i] = [];
+            for (let j = 0; j < columns; j++) {
+                board[i][j] = null;
             }
         }
-    },
-    placeMarker: function(row, col, marker) {
-        const placementCheck = this.isValidMove(row, col);
+    };
+    const placeMarker = (row, col, marker) => {
+        const placementCheck = isValidMove(row, col);
         if(!placementCheck) {
             return false;
         } 
-        this.board[row][col] = marker;
+        board[row][col] = marker;
         return true;
-    },
-    isValidMove: function(row, col) {
-        if (row < 0 || row >= this.rows) {
+    };
+    const isValidMove = (row, col) => {
+        if (row < 0 || row >= rows) {
             return false;
-        } else if (col < 0 || col >= this.columns) {
+        } else if (col < 0 || col >= columns) {
             return false;
-        } else if (this.board[row][col] !== null) {
+        } else if (board[row][col] !== null) {
             return false;
         } return true;
-    },
-    checkWinner: function() {
-        for (const combination of this.winningCombinations) {
+    };
+    const checkWinner = () => {
+        for (const combination of winningCombinations) {
             const first = combination[0];
             const second = combination[1];
             const third = combination[2];
 
-            const firstVal = this.board[first[0]][first[1]];
-            const secondVal = this.board[second[0]][second[1]];
-            const thirdVal = this.board[third[0]][third[1]];
+            const firstVal = board[first[0]][first[1]];
+            const secondVal = board[second[0]][second[1]];
+            const thirdVal = board[third[0]][third[1]];
 
             if (!firstVal) {
                 continue;
@@ -58,19 +58,23 @@ const Gameboard = {
         };
 
         return null;
-    },
-    isFull: function() {
-        for (let i = 0; i < this.rows; i++) {
-            for (let j = 0; j < this.columns; j++) {
-                if (this.board[i][j] === null) {
+    };
+    const isFull = () => {
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < columns; j++) {
+                if (board[i][j] === null) {
                     return false;
                 };
             };
         };
         
         return true;
-    },
-};
+    };
+
+    const getBoard = () => board;
+
+    return { initBoard, placeMarker, checkWinner, isFull, getBoard };
+})();
 
 // Player Object Factory
 function Player(name, marker) {
@@ -145,6 +149,70 @@ const GameController = (() => {
     return {startGame, playTurn, getCurrentPlayer, getWinner, isGameOver};
 })();
 
+// DOM Elements & Implementation
 
+const cells = document.querySelectorAll(".cell");
+const gameText = document.getElementById("gameText");
+const restartBtn = document.getElementById("restartBtn");
 
+// Start game on load
 
+GameController.startGame("Player 1", "Player 2");
+
+cells.forEach(cell => {
+    cell.addEventListener("click", handleCellClick);
+});
+
+function handleCellClick(e) {
+    // read col and row from dataset
+    const row = e.target.dataset.row;
+    const col = e.target.dataset.col;
+
+    // call the play turn function
+    const result = GameController.playTurn(Number(row), Number(col));
+
+    // re-render board with update message
+    updateBoard();
+    updateMessage(result);
+}
+
+function updateBoard() {
+    const board = Gameboard.getBoard();
+
+    cells.forEach(cell => {
+        const row = cell.dataset.row;
+        const col = cell.dataset.col;
+        cell.textContent = board[row][col] || "";
+    });
+}
+
+function updateMessage(result) {
+    if (!result) return;
+
+    switch (result.status) {
+        case "invalid":
+            break;
+
+        case "win":
+            gameText.textContent = result.winner.name + " wins!";
+            break;
+
+        case "tie":
+            gameText.textContent = "It's a tie!";
+            break;
+
+        case "continue":
+            const current = GameController.getCurrentPlayer();
+            gameText.textContent = current.name + "'s turn";
+            break;
+    
+        default:
+            break;
+    }
+}
+
+restartBtn.addEventListener("click", () => {
+    GameController.startGame("Player 1", "Player 2");
+    updateBoard();
+    gameText.textContent = "Player 1's turn";
+})
